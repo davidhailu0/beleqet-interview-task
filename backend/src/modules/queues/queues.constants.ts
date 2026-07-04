@@ -11,6 +11,7 @@ export const QUEUE_NAMES = {
   WALLET:        'wallet',
   SEARCH_INDEX:  'search-index',
   SCHEDULED:     'scheduled',
+  BATCH_IMPORT:  'batch-import',
 } as const;
 
 // ── Application workflow jobs ─────────────────────────────────────────────
@@ -44,6 +45,13 @@ export const ESCROW_JOBS = {
   PROCESS_WEBHOOK:    'process-payment-webhook',
   AUTO_RELEASE:       'auto-release-milestone',  // 14-day auto-approval
   PROCESS_WITHDRAWAL: 'process-wallet-withdrawal',
+} as const;
+
+// ── Batch import jobs ─────────────────────────────────────────────────────
+
+export const BATCH_IMPORT_JOBS = {
+  PROCESS_ROW:  'process-import-row',
+  FINALIZE:     'finalize-import',
 } as const;
 
 // ── Scoring thresholds ────────────────────────────────────────────────────

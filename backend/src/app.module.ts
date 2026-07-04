@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { BullModule } from '@nestjs/bull';
+import { BullModule } from '@nestjs/bullmq';
 
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -20,6 +20,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { TelegramModule } from './modules/telegram/telegram.module';
+import { BatchImportModule } from './modules/batch-import/batch-import.module';
 
 @Module({
   imports: [
@@ -47,11 +48,11 @@ import { TelegramModule } from './modules/telegram/telegram.module';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        redis: {
+        connection: {
           host: config.get<string>('REDIS_HOST', 'localhost'),
           port: config.get<number>('REDIS_PORT', 6379),
           password: config.get<string>('REDIS_PASSWORD'),
-          tls: config.get<boolean>('REDIS_TLS', false) ? {} : undefined,
+          tls: String(config.get('REDIS_TLS', 'false')).toLowerCase() === 'true' ? {} : undefined,
         },
         defaultJobOptions: {
           removeOnComplete: 100,  // keep last 100 completed jobs
@@ -79,6 +80,7 @@ import { TelegramModule } from './modules/telegram/telegram.module';
     ChatModule,
     UploadsModule,
     TelegramModule,
+    BatchImportModule.register({ maxBatchSize: 500, allowedSources: ['csv', 'json'] }),
   ],
 })
 export class AppModule {}

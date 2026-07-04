@@ -89,8 +89,9 @@ model Company {
   linkedinUrl   String?
   location      String?
   twitterUrl    String?
-  user          User     @relation(fields: [userId], references: [id])
+  user          User           @relation(fields: [userId], references: [id])
   jobs          Job[]
+  batchImports  BatchImport[]
 
   @@map("companies")
 }
@@ -521,6 +522,37 @@ enum WalletTransactionType {
   CREDIT_AVAILABLE
   DEBIT_WITHDRAWAL
   DEBIT_FEE
+}
+
+enum BatchImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  PARTIAL
+}
+
+model BatchImport {
+  id          String             @id @default(uuid())
+  companyId   String
+  userId      String
+  source      String             // 'csv' | 'json' | 'manual'
+  status      BatchImportStatus  @default(PENDING)
+  totalJobs   Int                @default(0)
+  successCount Int               @default(0)
+  failCount    Int               @default(0)
+  errors      Json?              // array of { row, field, message }
+  inputFile   String?            // original filename or S3 key
+  rawData     Json?              // stored parsed payload for retry
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  company     Company            @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, status])
+  @@index([userId, createdAt])
+  @@map("batch_imports")
 }
 
 enum NotificationChannel {
